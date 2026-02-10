@@ -1,0 +1,21 @@
+\FloatBarrier
+\begin{table}[ht!]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+    \hline
+    Bifurcation Period Doubling & Est. $a$ Value & Interval  & Est. Feigenbaum Number \\
+    \hline
+    $1 \rightarrow 2$ & 0.3683 & — & - \\
+    \hline
+    $2 \rightarrow 4$ &0.9129& 0.5446 & - \\
+    \hline
+    $4 \rightarrow 8$ & 1.0261 & 0.1132& 4.8110\\
+    \hline
+    $8 \rightarrow 16$ & 1.0513 & 0.0252 & 4.4921 \\
+    \hline
+    $8 \rightarrow 16$ & 1.0566 & 0.0053 &  4.7547 \\
+    \hline
+
+    \end{tabular}
+\end{table}
+\FloatBarrier

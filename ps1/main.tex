@@ -1,0 +1,135 @@
+\documentclass{article}
+\usepackage{geometry}
+\geometry{margin=0.75in}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{placeins}
+\usepackage{amsmath}
+
+\title{Problem Set 1: Exploring the Logistic Map}
+\author{Aidan Janney}
+\date{CSCI 4446: Chaotic Dynamics — January 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Problem 4}
+Here we explore the behavior of the logistic map
+$$ x_{n+1} = R x_n (1 - x_n) $$
+
+This is a simple one-dimensional discrete-time system, yet it can result in unstable and chaotic behavior. Below are some plots generated using \texttt{Julia} and \texttt{Makie.jl} that test different values of the parameter $R$, which is the intrinsic growth rate (Strogatz, 2018).
+
+\subsection{Low R Value, extinction and stable convergence}
+\subsubsection{$R=0.5$}
+\FloatBarrier
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/r_0.5.png}
+    \caption{Logistic map behavior for $R=0.5$. The system tends towards extinction at $x^* = 0$. Note the dark blue dots indicating where points are concentrated in the return maps, and the light blue curve showing the full space.}
+\end{figure}
+\FloatBarrier
+
+
+This system at $R=0.5$ decays very quickly to extinction because the growth rate is not high enough The transient dies off quickly after $\sim 15$ generations (timesteps).
+
+\subsubsection{$R=1.5$}
+\FloatBarrier
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/r_1.5.png}
+    \caption{Logistic map behavior for $R=1.5$. The system converges to a stable fixed point at around $x^* \approx 0.3$ which corresponds to where the line $x_{n+1} = R x_n (1 - x_n)$ intersects the line $x_{n+1} = x_n$ in the second pane.}
+\end{figure}
+\FloatBarrier
+
+This system at $R=1.5$follows a stable, predictable behavior, converging to a fixed point, indicating a stable population. The transient dies off quickly after $\sim 15$ generations (timesteps).
+
+Here, we already see the parameter $R$ changing the stable fixed point, but the type of behavior remains the same: stable convergence to a single fixed point.
+
+\subsection{Interesting R Values}
+\subsubsection{$R=3.0$}
+\FloatBarrier
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/r_3.0.png}
+    \caption{Logistic map behavior for $R=3.0$. The system bifurcates quickly converging to \textit{two} fixed points.}
+\end{figure}
+\FloatBarrier
+
+This system at $R=3.0$ exhibits a bifurcation, where the system no longer converges to a single fixed point but instead oscillates between two fixed points. This is a two-cycle. Here the change to parameter $R$ has changed the type of behavior in the system, and it results in a different attractor, a limit cycle.
+\subsubsection{$R=3.51$}
+\FloatBarrier
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/r_3.51.png}
+    \caption{Logistic map behavior for $R=3.51$. The system bifurcates twice quickly converging to \textit{four} fixed points.}
+\end{figure}
+\FloatBarrier
+
+This system at $R=3.51$ exhibits a second bifurcation, where the system no longer converges to four fixed points. This is a four-cycle. We also see it converges must faster than the previous system, following the Feigenbaum constant.
+
+\subsection{R Values get too large}
+\subsubsection{$R=4.0$}
+\FloatBarrier
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/r_4.0.png}
+    \caption{Logistic map behavior for $R=4.0$. The system appears chaotic without a stable fixed point. We also see the maximum of the return map curve has reached the limit of the space.}
+\end{figure}
+\FloatBarrier
+
+\subsubsection{$R=4.1$}
+\FloatBarrier
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/r_4.1.png}
+    \caption{Logistic map behavior for $R=4.1$. Now the system breaks as $R$ becomes too large. The maximum of the return map exceeds the bounds of 1.0, and values for $x_n$ diverge to infinity.}
+\end{figure}
+\FloatBarrier
+
+\subsection{Chaotic Behavior}
+The system starts to exihibit chaotic behavior around $R > 3.6$, and the points start to chaotically fill the return map. At lower R values they still clump together in different regions. 
+\FloatBarrier
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/r_3.65.png}
+    \caption{Logistic map behavior for $R=3.65$. The system exhibits chaotic behavior, with no stable fixed points.}
+\end{figure}
+\FloatBarrier
+
+\subsection{Testing Initial Conditions}
+Here we explore how initial conditions affect the behavior of the logistic map.
+
+\subsubsection{Fix $R=2.5$, stable region.}
+Fix $R=2.5$, which is in the stable region of the logistic map.
+\FloatBarrier
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.6\textwidth]{figures/r_2.5_ic.png}
+    \caption{Logistic map behavior for $R=2.5$}
+\end{figure}
+\FloatBarrier
+The different initial conditions take a different path to convergence, but they all find the same fixed point once the transient dies off. These are stable initial conditions.
+
+\subsubsection{Fix $R=3.0$, two-cycle region.}
+Fix $R=3.0$, which is in the two-cycle region of the logistic map.
+\FloatBarrier
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.6\textwidth]{figures/r_3.0_ic.png}
+    \caption{Logistic map behavior for $R=3.0$}
+\end{figure}
+\FloatBarrier
+The different initial conditions take a different path to convergence, and they all share the same two-cycle period, but they access different parts of the space. Here we start to see sensitivity to initial conditions.
+
+\subsubsection{Fix $R=3.75$, chaotic region.}
+Fix $R=3.75$, which is in the chaotic region of the logistic map.
+\FloatBarrier
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.6\textwidth]{figures/r_3.75_ic.png}
+    \caption{Logistic map behavior for $R=3.75$}
+\end{figure}
+\FloatBarrier
+Now we have a strong dependence on initial conditions. The different initial conditions lead to completely different behaviors, and the system does not converge to a fixed point. This is known as a Sensitive Dependence on Initial Conditions.
+
+\end{document}

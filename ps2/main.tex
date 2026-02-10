@@ -1,0 +1,148 @@
+\documentclass{article}
+\usepackage{geometry}
+\geometry{margin=0.75in}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{placeins}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[backend=biber, style=authoryear]{biblatex}
+\addbibresource{references.bib}
+
+\title{Problem Set \# 2: Exploring Bifurcatiopns and the Feigenbaum Number}
+\author{Aidan Janney}
+\date{CSCI 4446: Chaotic Dynamics \today}
+
+\begin{document}
+
+\maketitle
+
+\section{Question 1: Logistic Map Bifurcation Plot}
+The logistic map defines a discrete dynamical system:
+\begin{equation*}
+ x_{n+1} = R x_n (1 - x_n)
+\end{equation*}
+which exhibits different ``types'' of behavior depending on the growth rate parameter $R$. These ``types'' of behavior are described by the attractor of the system given a certain value of $R$, where the attractor is the state of the system after the transient has died off. For low parameter values $\left(1 < R < 3\right)$, successive iterations will converge to a non-zero fixed point attractor. At $R \approx 3$, there is a period-doubling bifurcation, and the attractor transitions to a two-cycle (or period-2 cycle) where the system converges to oscillate between two points (needing 2 time-steps to visit the same point). This process repeats in a period-doubling cascade, until $R \approx 3.5699$ where the attractor becomes chaotic and aperiodic (i.e. the system no longer converges to an cycle with some period). 
+
+In the next plot, each vertical slice corresponding to a value of $R$ shows the attractor of the system after the transient has died off. 
+
+\FloatBarrier
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{bifurcation_diagram_logistic_plot_transient_0.2.png}
+    \caption{Bifurcation plot using an initial condition $x_0 = 0.2$, plotting the last 500 iterations after 100000 total steps. $R$ has a resolution of 0.0001 for $2.8 < R < 4.0$ for a total of 12000 values.}
+\end{figure}
+\FloatBarrier
+
+This plot uses 100000 iterations of the logistic map to find each attractor, but only plots the last 500 iterations here. This ensures that the transient behavior is not shown in the plot (see the appendix for an example of plotting all iterations). Adequate behavior can be seen with fewer iterations, but regions preceding the bifurcation points (e.g. $2.9 < R < 3$) need significantly more iterations to converge due to critical slowing down (right before bifurcation, the system exhibits less of a ``pull'' towards the attractor).
+
+After each bifurcation the period of the attractor doubles, and each bifurcation happens more readily after the last. The interval between period-doubling bifurcations decreases exponentially as discussed in the next section, this exponential decrease leads to chaotic behavior after the accumulation point at $R \approx 3.569$.
+
+The darker lines throughout the plot are called veils, and they indicate that some regions of the state space are accessed more frequently. Interestingly, the discernible features of the plot, like the periodic-cycles, veils, and periods of stability do not depend on the initial conditions, but the chaotic regions will vary depending on the initial conditions—a characteristic of chaos. The following plot tries to illustrate this. 
+\FloatBarrier
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{bifurcation_diagram_logistic_plot_transient_no_overlay_2.png}
+    \caption{The left plot shows a section of the bifurcation plot where an initial condition $x_0 = 0.2$ was used and plotted in red and an initial condition of $x_0 = 0.5$ was used and plotted in blue. The right plot shows the same section but the initial condition of $x_0 = 0.25$ is plotted twice in red and blue. We see the plots agree in the periodic regions, and they both exhibit chaotic behavior (that looks like hazy noise), but this noise disagrees—leading to a red tint on the left plot from this offset. Notably, both ICs access the same space, but they do so in a different order.}
+\end{figure}
+\FloatBarrier
+
+\section{Question 2: Estimating the Feigenbaum Constant}
+We can programatically identify the approximate values of $R$ where bifurcations occur, find the intervals between each bifurcation, and use this to approximate the Feigenbaum constant. 
+
+In class we discussed printing out sequences of $x_n$ near the bifurcation points to identify the period and when the period transitions occur. I wanted to try and automate this manual method before trying a lag based approach (e.g. finding when the slope of $x_n$ vs $x_{n+l}$ approaches -1 for $x_n = x_{n+l}$). 
+
+Using the first identification method, I count the number of unique points in the attractor for each value of $R$ within some tolerance, yielding the following results for the period of the attractor at each value of $R$:
+
+\FloatBarrier
+\begin{table}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{bifurcation_diagram_identified_points_1.0e-10.png}
+    \caption{Intentially large bounds on the y-axis period to show the blow-up with chaos. See the next figure for more discernible results. }
+\end{table}
+\FloatBarrier
+
+We can see the period doubles as expected, with each interval between bifurcations decreasing until the period explodes in the chaotic region leading to a period of nearly 500 (i.e. completely aperiodic, no point is revisited).
+
+Zooming in, we can see more useful results and mark the bifurcations we see:
+\FloatBarrier
+\begin{table}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{bifurcation_diagram_identified_points_1.0e-10_zoomed_test.png}
+    \caption{These periods were identified with a tolerance of $1\times 10^{-8}$, so points within this tolerance were considered the same value. Bifurcations marked with the blue dashed line.}
+\end{table}
+\FloatBarrier
+
+In the figure above, we can easily identify the first period doubling bifurcations from 1 to 2 to 4 to 8 and even 16. We see interesting behavior at each bifurcation where the period increases dramatically, indicating the critical slowing down. Even with 100000 iterations, the transient close to bifurcation does not vanish.
+
+Using this information about the period of the attractor, I then check if the next $m$ points also share this period (i.e. is it truly a stable period-doubling or did the period spike due to numerical error or resolution). This stability buffer $m$ is tricky to calibrate because an optimal value depends on the resolution of $R$, the number of iterations, and the numerical accuracy. I am working in Julia, a new programming language to me, and I ran into numerical issues with conversion between Float32 and Float64 numbers at first too!
+
+\subsection{Identified Bifurcations and Estimated Feigenbaum Number}
+Using the method described above, I identified the approximate bifurcation points, corresponding intervals, and the resulting Feigenbaum Number:
+
+\FloatBarrier
+\begin{table}[ht!]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+    \hline
+    Bifurcation Period Doubling & Est. $R$ Value & Interval  & Est. Feigenbaum Number \\
+    \hline
+    $1 \rightarrow 2$ & 2.999817 & — & - \\
+    \hline
+    $2 \rightarrow 4$ & 3.449422 & 0.449605 & - \\
+    \hline
+    $4 \rightarrow 8$ & 3.544102 & 0.094680& 4.74868\\
+    \hline
+    $8 \rightarrow 16$ & 3.564412 & 0.02031 & 4.66174 \\
+    \hline
+    $16 \rightarrow 32$ & 3.568762 & 0.004350 & 4.66900 \\
+    \hline
+    $32 \rightarrow 64$ & 3.569693 &  0.000931 & 4.67240 \\
+    \hline
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+We can see the Feigenbaum number starts to approach the desired values $\sim 4.669$, but it does not converge monotonically, likely from numerical or algorithmic errors. 
+
+\section{Question 3: Exploring the Hénon Map}
+The Hénon map is a discrete-time dynamical system that can be described by the following equations:
+\begin{align*}
+    x_{n+1} &= y_n +1-ax^2_n \\
+    y_{n+1} &= bx_n
+\end{align*}
+
+Using the same procedures above, we can make a bifurcation plot for $x_n$ and the parameter $a$ which we vary from $0 < a < 1.4$. The parameter $b$ is held constant at $0.3$. See the following page. 
+
+\FloatBarrier
+\begin{table}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{test_henon.png}
+\end{table}
+\FloatBarrier
+
+\FloatBarrier
+\begin{table}[ht!]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+    \hline
+    Bifurcation Period Doubling & Est. $a$ Value & Interval  & Est. Feigenbaum Number \\
+    \hline
+    $1 \rightarrow 2$ & 0.3683 & — & - \\
+    \hline
+    $2 \rightarrow 4$ &0.9129& 0.5446 & - \\
+    \hline
+    $4 \rightarrow 8$ & 1.0261 & 0.1132& 4.8110\\
+    \hline
+    $8 \rightarrow 16$ & 1.0513 & 0.0252 & 4.4921 \\
+    \hline
+    $8 \rightarrow 16$ & 1.0566 & 0.0053 &  4.7547 \\
+    \hline
+
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{Question 4: Can Chaos be Consistent?}
+The answers are very close considering the small number of bifurcations and low resolution. We expect this result as the Feigenbaum number is one of the few universal numbers in chaos. Strogatz tells us that this number describes period doubling for all unimodal maps (or maps that begin with one stable point). 
+
+\end{document}

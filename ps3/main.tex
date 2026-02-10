@@ -1,0 +1,181 @@
+\documentclass{article}
+\usepackage{geometry}
+\geometry{margin=0.75in}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{placeins}
+\usepackage{amsmath}
+\usepackage{bbold}
+\usepackage{derivative}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage[shortlabels]{enumitem}
+\usepackage[backend=biber, style=authoryear]{biblatex}
+\addbibresource{references.bib}
+
+\title{Problem Set \# 3: Fractals}
+\author{Aidan Janney}
+\date{CSCI 4446: Chaotic Dynamics \today}
+
+\begin{document}
+
+\maketitle
+
+\section{Problem 1: Capacity Dimension of the Middle-Sixth-Removed Cantor Set}
+Following the definition in \textcite{strogatz_nonlinear_2018}, let us define some interval $S_0 = [0,1]$ which is closed at the end points. The middle-sixth-removed Cantor set removes the open middle interval of length $\frac{1}{6}$, i.e. $\left(\frac{5}{12}, \frac{7}{12}\right)$, leaving two line segments $S_1 = [0,\frac{5}{12}] \cup [\frac{7}{12}, 1]$. We repeat this process with each of the remaining segments, removing the middle sixth (now length $\frac{5}{72}$) from each, i.e. removing $\left(\frac{25}{144},\frac{35}{144}\right)$ and $\left(\frac{109}{144},\frac{119}{144}\right)$, to get $S_2 = [0,\frac{25}{144}] \cup [\frac{35}{144}, \frac{5}{12}] \cup [\frac{7}{12},\frac{109}{144}] \cup [\frac{119}{144},1]$. When iterated infinite times, $C_{1/6} = S_{\infty}$ where $C_{1/6}$ is the middle-sixth-removed Cantor Set. 
+
+\subsection{Capacity Dimension}
+The Capacity Dimension or the Box Counting Dimension is described in \textcite{strogatz_nonlinear_2018} and \textcite{kantz_nonlinear_2003}. Given some set $S$ that is a subset of $D$-dimensional Euclidean space (i.e. a subset in $\mathbb{R}^{D}$). If we tile the space with boxes of dimension $\epsilon$ (i.e. a $D$-dimensional cube of side length $\epsilon$), we define $N(\epsilon)$ to be the number of boxes that fully contain $S$. Then  $N(\epsilon) \propto \epsilon^{-D_{cap}}$. The capacity dimension $D_{cap}$ is then 
+\begin{align*}
+    D_{cap} = \lim_{\epsilon \rightarrow 0}\frac{\ln N(\epsilon)}{\ln(1/ \epsilon)}.
+\end{align*}
+
+\subsection{Finding the Capacity Dimension of $C_{1/6}$}
+Using the method above we can find the capacity dimension for the middle-sixth-removed cantor set, $C_{1/6}$. Let's look at the first few iterations 
+
+\begin{itemize}
+    \item $N(\epsilon = 1) = 1 \rightarrow$ the entire set is contained in the box $[0,1]$.
+    \item $ N(\epsilon = \frac{5}{12}) = 2 \rightarrow $ the entire set is contained in two line segments: $[0,\frac{5}{12}] \text{ and } [\frac{7}{12}, 1]$.
+    \item $ N(\epsilon = \frac{25}{144}) = 4 \rightarrow $ the entire set is contained in four line segments: $[0,\frac{25}{144}]\text{, }[\frac{35}{144}, \frac{5}{12}]\text{, } [\frac{7}{12},\frac{109}{144}]\text{, and } [\frac{119}{144},1]$.
+\end{itemize}
+
+This pattern shows us that the set is entirely contained in $N(\epsilon) = 2^n$ line segments (boxes), each with a length of $\epsilon = \frac{5}{12}^n$. Applying the capacity dimension above
+\begin{align*}
+    D_{cap} &= \lim_{\epsilon \rightarrow 0}\frac{\ln N(\epsilon)}{\ln(1/ \epsilon)}
+    = \frac{\ln 2^n}{\ln(\frac{12}{5}^n)}
+    = \frac{n \ln 2}{n \ln \frac{12}{5}}
+    = \frac{\ln 2}{\ln \frac{12}{5}}.
+\end{align*}
+We find $\mathbf{D_{cap} = \frac{\ln 2}{\ln \frac{12}{5}} \approx 0.7917}$.
+
+\subsection{General Capacity Dimension for middle-kth-removed Cantor set}
+\textcite{strogatz_nonlinear_2018} finds the capacatiy dimension for the middle-third-removed Cantor set is $D_{cap} = \frac{\ln 2}{\ln 3}$ as $N(\epsilon) = 2^n$ for $\epsilon = \left(\frac{1}{3}\right)^n$. Thus any middle-kth-removed Cantor set, the capacity dimension will be
+\begin{align*}
+    D_{cap} = \frac{\ln 2}{\ln \left(\frac{2k}{k-1}\right)}.
+\end{align*}
+
+\section{Problem 2: Transforming ODEs}
+\subsection{Part a.}
+Transform the the following third-order ODE into three first-order ODEs:
+\begin{align*}
+    2 \odv[3]{}{t}x(t) - 3 \tan \left( \frac{1}{2} \odv[2]{}{t} x(t)\right) + 16 \log \left(\odv{}{t} x(t) \right) - x(t) = 0.
+\end{align*}
+In order to transform from a third order ODE to a set of first ODEs, we need two helper variables: $\mu(t) = \odv{x(t)}{t}$ and $\nu(t) = \odv{\mu(t)}{t} = \odv[2]{x(t)}{t}$.
+This turns the previous ODE into the follow set of ODES:
+\begin{align*}
+\odv{x(t)}{t} &= \mu(t) \\
+\odv{\mu(t)}{t} &= \nu(t) \\
+\odv{\nu(t)}{t} &=  \frac{3}{2} \tan \left( \frac{1}{2} \nu(t) \right) - 8\log \left(\mu(t) \right) + \frac{1}{2}x(t).
+\end{align*}
+
+\subsection{Part b.}
+Transform the following set of first-order ODEs into a single higher-order ODE:
+\begin{align*}
+    \dot{x} &= y \\ 
+    \dot{y} &= z \\
+    \dot{z} &= yz + \log y
+\end{align*}
+We can simply substitute these three ODEs into each other, giving everything in terms of $x$ and derivates of $x$:
+\begin{align*}
+    \dot{x} &= y \text{ and } \dot{y} = z \rightarrow z = \ddot{x} \text{ and } \dot{z} = \dddot{x}.
+\end{align*}
+Then substituting into the last ODE given, we get
+\begin{gather*}
+    \dddot{x} = \dot{x} \ddot{x} + \log \dot{x} \\
+    \text{ or } \\
+    \odv[3]{x}{t}  = \odv{x}{t} \odv[2]{x}{t} + \log \left(\odv{x}{t}\right).
+\end{gather*}
+This is a third-order ODE.
+\subsection{Part c.}
+The systems in both parts a. and b. are nonlinear because there are products, powers, and functions of the variables in each system \parencite{strogatz_nonlinear_2018}. Specifically, in part a. there are multiple nonlinear terms that are functions of $x$ and its derivatives: $-3\tan(\frac{1}{2} \ddot{x}(t))$ and $\log \left(\dot{x}(t) \right)$. In part b. the system has a product of variables and a function of $\dot{x}$: $\dot{x} \ddot{x}$ and  $\log( \dot{x})$—represented by $yz$ and $\log y$ in the original system.
+
+\section{Problem 3: The Fractal Tree}
+\subsection{Part a. Standard Fractal Tree}
+Using the parameters described in the problem set, this is a fractal tree generated with a left and right angle of $90 ^\circ$, a limb ratio of $0.6$, and $14$ iterations. After 14 iterations, the successive iterations produce very little visual change, with iteration 15 only slightly darkening the leaves of the tree.
+\FloatBarrier
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.8\textwidth]{fractal_tree_part1.png}
+\caption{Fractal Tree with left and right angles of $90 ^\circ$, limb ratio of $0.6$, and $14$ iterations.}
+\label{fig:fractal_tree_standard}
+\end{figure}
+\FloatBarrier
+
+\subsection{Optional for CSCI4446 People: Capacity Dimension}
+Let some box of size $\epsilon = r$ fully contain the fractal tree. Note, this will not be exactly size 1 because the tree expands beyond that when the original trunk is length 1. However, we can be tricky to avoid any complicated series convergence calculation, and we can scale the existing fractal tree such that it can be covered by a box of size $\epsilon = 1$.
+
+For this box $N(\epsilon) = 1$. Then if we scale epsilon by $0.6^n$ we get $N(\epsilon = 0.6^n) = 2^n$ because there are two copies of the tree at each subsequent scale (from the left and right limb) and we only need to contain these sub-trees to fully contain the leaves. Thus we get
+\begin{align*}
+    D_{cap} = \lim_{\epsilon \rightarrow 0} \frac{\ln 2^n}{\ln (\frac{10}{6})^n} = \lim_{\epsilon \rightarrow 0} \frac{n\ln 2}{n\ln (\frac{10}{6})} = \frac{\ln 2}{\ln (\frac{10}{6})} \approx 1.3569.
+\end{align*}
+
+\subsection{Part b. Different Segment Ratios}
+Only changing the segment ratios, we would expect to see the space that the curve fills change. With a shorter limb ratio, the tree is sparser and fills less of the 2D space it occupies. With a longer limb ratio, the tree fills more of the 2D space it occupies. Without calculating the capacity dimension, I would expect the capacity dimension to increase with longer limb ratios and decrease with shorter limb ratios because the longer limb ratios will require the same number of boxes to cover a larger area (i.e. $\epsilon$ will be larger for the same $N(\epsilon)$, so $1/\log(1/\epsilon)$ will be larger). This also makes intuitive sense because the tree with longer limb ratios more effectively fills the space, bringing the dimension closer to 2. With a smaller limb ratio, the tree is more sparse, and the dimension falls to 1. As described below for $r<= 0.5$ the tree becomes so sparse that it loses its fractal dimension. For $r > \sqrt{2}$ the limbs start to overlap. 
+
+\subsection{Optional for CSCI4446 People: Limits of Dimension}
+Here we see a very interesting boundary between dimension 1 and a dimension greater than 1. At a limb ratio of $r\leq 0.5$ we get $D_{cap} = 1$. The tree is so sparse that it becomes one dimensional again. At a limb ratio of $r\geq 1/\sqrt{2}$ we get $D_{cap} = 2$ as the fractal becomes so dense it completely fills the 2D space after infinite iterations. Interestingly, for $r > \sqrt{2}$ the limbs of the tree start to overlap. This implies maybe an even greater complexity than be described with two dimensions.
+
+\subsection{Part c. Unbalanced Fractal Trees}
+Here we change the ratios and angles for each limb to be the following:
+\begin{itemize}
+    \item Left Branch: scaled by 0.7, rotated by 60 degrees (-60 degrees relative to the right-branch angle in the problem set figure).
+    \item Right Branch: scaled by 0.65, rotated by 40 degrees. 
+\end{itemize}
+This unbalances the tree, so it is no longer symmetrical around the first limb/trunk. It is still a fractal shape, but it fills the space differently, spiraling in. This is where we start to see the first overlapping limbs. 
+\FloatBarrier
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{fractal_tree_unbalanced.png}
+    \caption{This tree is shown to 15 iterations with the configuration described above.}
+\end{figure}
+\FloatBarrier
+It almost lookls like a cloud structure, another fractal shape. 
+
+\subsection{Part d. More Interesting Configurations}
+Below are a few more configurations of the fractal tree with the left and right limb ratios and angles changed. The settings for each tree can be found in the image caption, along with discussion of why I included it. 
+
+\FloatBarrier
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=0.8\textwidth]{spiral_1.png}
+\caption{Left Limb: $\theta = 180 ^\circ$, $r = 0.4$; Right Limb: $\theta = 45 ^\circ$, $r = 0.8$, Iterations: 20. I found it very interesting to set one of the limb angles to 180 degrees, as it creates a new type of shape hinted at with the previous configuration: a spiral. The left limb never escapes the shape of the right limb, but it traces back along it. }
+\end{figure}
+\FloatBarrier
+
+
+\FloatBarrier
+Then if we take the figure above and turn the crank on the length of the left limb, we get the following:
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=0.8\textwidth]{spiral_2.png}
+\caption{Left Limb: $\theta = 180 ^\circ$, $r = 0.63$; Right Limb: $\theta = 45 ^\circ$, $r = 0.8$. Here the number of iterations starts to saturate parts of the plot at this resolution. I intentionally left it like this to see the two lobes that are forming. They appear to be separated at approximately x=0, y=0.5, and the lobe in the bottom left is a smaller version of the lobe in the top right. This lobe like structure reminds me of the Julia Set and the Mandelbrot Set. This structure also starts to remind me of real creatures like the \href{https://en.wikipedia.org/wiki/Glaucus_atlanticus}{blue sea dragon}.} 
+\end{figure}
+\FloatBarrier
+
+\begin{figure}
+\centering
+\begin{subfigure}{.5\textwidth}
+  \centering
+  \includegraphics[width=0.945\textwidth]{dense_tree_not.png}
+  \caption{Iterations: 8}
+  \label{fig:sub1}
+\end{subfigure}%
+\begin{subfigure}{.5\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{dense_tree.png}
+  \caption{Iterations: 15}
+  \label{fig:sub2}
+\end{subfigure}
+\caption{Here both plots have the same parameters, but a different number of iterations. Left Limb: $\theta = 0 ^\circ$, $r = 0.7$; Right Limb: $\theta = 90 ^\circ$, $r = 0.8$. We can see in the left figure, all of the limbs are constructed with 90 degree angles, as expected. However, some parts of the space are starting to become more dense, visited more often by the tree's limbs. When we increase the iterations in the right figure, we see a very interesting secondary pattern that is off axis to the limbs. There is a grid that the tree visits often, appearing denser and darker above. This grid has 90 degree angles relative to itself, but it is tilted from the original grid that the individual branches and leaves lie on. This reminds me of the veils in the logistic map bifurcation map (though only loosely because there is not necessarily a stability associated with these points—that I know of).}
+\label{fig:test}
+\end{figure}
+
+\FloatBarrier
+\begin{figure}
+\centering
+\includegraphics[width=0.8\textwidth]{pretty_fractal_2.png}
+\caption{Left Limb: $\theta = 21 ^\circ$, $r = 0.0.74$; Right Limb: $\theta = 90 ^\circ$, $r = 0.74$. This one just looks crazy! At a high number of iterations (20) and a low zoom, the overlapping limbs create a much different structure, with some sparts of space now inaccessible. It again reminds me of the Mandelbrot after zooming in to different parts of that fractal.}
+\end{figure}
+\FloatBarrier
+
+\end{document}
