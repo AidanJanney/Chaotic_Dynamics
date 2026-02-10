@@ -5,6 +5,7 @@
 \usepackage{placeins}
 \usepackage{amsmath}
 \usepackage{bbold}
+\usepackage{hyperref}
 \usepackage[shortlabels]{enumitem}
 \usepackage[backend=biber, style=authoryear]{biblatex}
 \addbibresource{references.bib}
@@ -17,17 +18,167 @@
 
 \maketitle
 
-\section{Test}
-Base Equation:
+\section{Problem 1: Runge-Kutta Backed ODE Solver}
+In this problem, I wrote a fourth-order ﬁxed-time-step Runge-Kutta integrator in Julia. See \href{https://github.com/AidanJanney/Chaotic_Dynamics/blob/main/ps_4/ps_4.jl}{this file} for the messily (un)structured code.
+
+We use this solver to unravel the following differential equation: 
 \begin{align*}
     ml \frac{d^2}{dt^2} \theta (t) + \beta l \frac{d}{dt} \theta(t) + mg \sin \theta(t) = A \cos (\alpha t)
 \end{align*}
-Transformed ODE:
+
+We need this to be a set of first order ODEs, so we transform it to get:
 \begin{align*}
     \frac{d}{dt} \theta (t) &= \omega (t) \\
-    \frac{d}{dt} \omega (t) &= A \cos (\alpha t) - \frac{g}{l} \sin\theta (t) - \frac{\beta}{m} \omega
+    \frac{d}{dt} \omega (t) &= A \cos (\alpha t) - \frac{g}{l} \sin\theta (t) - \frac{\beta}{m} \omega.
 \end{align*}
+where our state can be fully described by $\vec{x} = [\theta, \omega]^{T}$.
 
-Testing \parencite{einstein1905}
+\section{Problem 2: Exploring Different Initial Conditions}
+\subsection{Part a. $\left[ \theta, \omega \right] = [3, 0.1]$} 
+Here is the state space trajector for $\left[ \theta, \omega \right] = [3, 0.1]$ with a timestep of $\Delta t = 0.005$. 
+
+\FloatBarrier
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width = 0.6\textwidth]{2a_pend.png}
+    \caption{A realistic value of $g=9.8$ was used. The limit cycle maintains its shape with different values of $g$, but the magnitude of the angular velocity changes. }
+\end{figure}
+\FloatBarrier
+
+This is reasonably close to a fixed point, as we see somewhat a elliptic shape, and there is a stable limit cycle. There is a fixed point at the center $(0,0)$, but the trajectory actually comes closest to the fixed points $(\pi, 0)$ and $(-\pi, 0)$ at the points of the "football." Physically, this looks like the pendulum swinging back and forth, nearly reaching $\theta = \pi$, but ultimately swinging back down. 
+
+\subsection{Part b. $\left[ \theta, \omega\right] = [0.01, 0]$}
+Here is the state space trajector for $\left[ \theta, \omega \right] = [0.01, 0]$ with a timestep of $\Delta t = 0.005$.
+
+\FloatBarrier
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width = 0.6\textwidth]{2b_pend.png}
+    \caption{Note the dramatically different scales for both $\theta$ and $\omega$ from figure 1.}
+\end{figure}
+\FloatBarrier
+
+This initial condition is much closer to a fixed point. It starts with significantly less energy in the system, and the shape is much closer to a perfect ellipse. As Strogatz (2018) points out, this much lower energy starts approach an equation for a circle (or an ellipse) when the angle is small enough:
+\begin{equation*}
+    E(\theta, \omega) = \frac{1}{2}\omega^2 - \cos \theta \longrightarrow_{\text{small} (\theta, \omega)} E(\theta, \omega) \approx \frac{1}{2}(\omega^2 +\theta^2) - 1.
+\end{equation*}
+I think this is related to the use of the small angle approximation $sin(\theta) = \theta$, which reduces the non-linear system of a pendulum to a linear, simple harmonic osicallator. 
+
+\section{Problem 3: Undamped State-Space Portrait}
+Here is a state-space portrait with trajectories sampled across interesting parts of the space. Notice the homoclinic trajectories around the stable fixed points $[ \theta, \omega] = [n\pi, 0],  n = \{ 0,\pm 2,\pm 4,\ldots \}$ and the heteroclinic trajectories around the unstable fixed points $[ \theta, \omega] = [n\pi, 0],  n = \{ 0,\pm 1,\pm 3,\ldots \}$. It is hard to tell from this plot, but the heteroclinic trajectories only skip across the unstable fixed points, never actually reaching them. The homoclinic trajectories orbit around the stable fixed points with decreasing radius as the energy of the system decreases. \textbf{See the next page for the plot.}
+\FloatBarrier
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width = 0.9\textwidth]{state_space.png}
+    \caption{The density of the trajectories shows an interesting effect where the trajectories are further apart close to the unstable fixed point than they are at theiir maximum angular velocity.}
+\end{figure}
+\FloatBarrier
+
+\section{Problem 4: Damped State-Space Portrait}
+Now we introduce damping with $\beta = 0.25$. This creates a dissipative system, so we will see the state space contract to the stable fixed points.
+\FloatBarrier
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width = 0.9\textwidth]{damped_state_space.png}
+    \caption{Note how different parts of the phase space collapse to different stable fixed points with a periodic, but complex pattern.}
+\end{figure}
+\FloatBarrier
+
+It is hard to access the space around the unstable fixed points without creating partial trajectories (or creating a backwards integrator). Let us look at a map of the basins of attraction for each fixed point instead.
+
+\FloatBarrier
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width = 0.7\textwidth]{basins.png}
+    \caption{Here the black X's indicate the stable fixed point. Every point in the same color converges to the same fixed point. Note, there are an infinite number of trajectories that will converge to each fixed point, as $\theta$ increases/decreases, the initial angular velocity must decrease/increase to reach the same fixed point. }
+\end{figure}
+\FloatBarrier
+
+If $\beta$ is lower, it would decompress this image, lengthening the trajectories as they take longer to converge to the stable fixed point. If $\beta$ is higher, it compresses the trajectories and they converge much more quickly, almost squeezing the space along the $\theta$ axis. 
+
+\section{Problem 5: Wrap the State Space}
+Here we wrap the state space around using the modulo operator.
+
+\FloatBarrier
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width = 0.8\textwidth]{mod_state_space.png}
+    \caption{Note that \texttt{mod(-1,5) = 4}, which is how the plot wraps around for both positive and negative values.}
+\end{figure}
+\FloatBarrier
+
+\section{Problem 6: Driven Damped Pendulum}
+Leaving $\beta = 0.25$, we start to play with the driving amplitude and frequency. 
+
+If we set $\alpha = \frac{0.75\times 100}{2\pi}$ (close to 3/4 of the natural frequency. Then we play with the driving amplitude, we start to see some interesting behavior emerge.)
+
+\FloatBarrier
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width = 0.8\textwidth]{driven_A7.png}
+    \caption{Here with $A = 7$, we start to see artifacts of crossing trajectories. Hinting that something might have changed in the system. }
+\end{figure}
+\FloatBarrier
+
+The figure above shows some additional complexity, especially close to the stable fixed points where the trajectories converge. However, if we isolate one single trajectory, it still seems like typical behavior of the system, and it still dissipates to a fixed point, meaning it is not chaotic. 
+
+\subsection{Chaotic Regime of a Driven Pendulum}
+Playing with the parameter space more, I found that doubling the frequency and increasing the magnitude gave characterically chaotic behavior. 
+
+\FloatBarrier
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width = 0.8\textwidth]{chaotic_behavior.png}
+    \caption{Here with $A = 80$ and $\alpha = 1.5\sqrt\frac{90}/{2\pi}$. The trajectory is constrained to certain parts of the space, and it appears to retrace certain patterns, but it never repeats. This is a single state space trajectory.}
+\end{figure}
+\FloatBarrier
+
+How can the trajectories be crossing? This results from introducing a new set of variables to our system. Changing $A$ and $\alpha$ increasing the size of our state space, so the trajectories cross in 2D space because we have flattened it onto the page—similar to the Lorenz trajectories crossing when flattened onto a 2D image. It appears that there are two general modes to the system, as it switches between the football like shape (a limit cycle in the undriven/undamped case), and the wave like oscillations (which are heteroclinic trajectories in the undriven/undamped case).
+
+\section{Problem 7: Breaking It!}
+We can change the timestep to adjust the behavior of the system. With a small enough timestep, we get the expected behavior, and an undamped/undriven pendulum falls into limit cycles.
+
+\FloatBarrier
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width = 0.8\textwidth]{dt_standard.png}
+    \caption{Standard trajectories with $\Delta t = 0.0001$.}
+\end{figure}
+\FloatBarrier
+
+When we wrap the original ODE in a numerical integrator, it creates a new dynamical system, one where $\Delta t$ is now a parameter to change the dynamics of the system. We see this below. 
+
+\FloatBarrier
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width = 0.8\textwidth]{dt_0.01.png} 
+    \caption{Standard trajectories with $\Delta t = 0.01$. The trajectories appear thicker.}
+\end{figure}
+\FloatBarrier
+
+The trajectories are starting to thicken at this scale, let's zoom in. 
+
+\FloatBarrier
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width = 0.8\textwidth]{zoomed_traj_spread.png}
+    \caption{Standard trajectories with $\Delta t = 0.01$. }
+\end{figure}
+\FloatBarrier
+
+The trajectories are starting to spread out, but they are still contained to a region around the original trajectories. Note that they still do not cross, as the system maintains time reversibility. This spreading looks like a new type of behavior, a new attractor. 
+
+Now we continue to increase $\Delta t$, and we see spreading start to increase. 
+
+\FloatBarrier
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width = 0.8\textwidth]{increasing_dt.png}
+    \caption{Here $\Delta t$ increases, leading to additional spreading, at a seemingly increasing rate. }
+\end{figure}
+\FloatBarrier
+
+It appears the "amount" of spreading starts to increase at an increasing rate. This is reminiscent of the period-doubling cascade from the logistic map, with exponentially increasing frequency of doubling.Numerically, this is because the solver is overshooting the prediction and starting to gradually blow up, but if we consider the full numerical integrator wrapped around the ODE to be a new dynamical system, there are other parameters (like $\Delta t$) that could produce a similar response.
+
 
 \end{document}
